@@ -1,6 +1,6 @@
 /**
  * Sistema de Gestão e Triagem Hospitalar (script.js)
- * Autenticação Individual:
+ * Autenticação Individual e Primeiro Acesso:
  * - Médico: login por Nome ou CRM + CPF individual como senha.
  * - Enfermeira: login por Nome ou COREN + CPF individual como senha.
  * - Paciente: login por Nome ou Protocolo + Código Aleatório individual gerado no cadastro.
@@ -263,6 +263,12 @@ function atualizarCamposLogin() {
   const perfil = $("loginPerfil").value;
   const ehPaciente = perfil === "PACIENTE";
   $("blocoNovoPaciente").classList.toggle("oculto", !ehPaciente);
+  $("blocoPrimeiroAcessoEquipe").classList.toggle("oculto", ehPaciente);
+
+  if (!ehPaciente) {
+    $("cadEqPerfil").value = perfil;
+    atualizarCamposCadastroEquipe();
+  }
 
   if (perfil === "MEDICO") {
     $("lblLoginUsuario").textContent = "Nome ou CRM *";
@@ -280,6 +286,13 @@ function atualizarCamposLogin() {
     $("lblLoginSenha").textContent = "Código de Acesso *";
     $("loginSenha").placeholder = "Digite seu código individual";
   }
+}
+
+function atualizarCamposCadastroEquipe() {
+  const ehMedico = $("cadEqPerfil").value === "MEDICO";
+  $("lblCadEqRegistro").textContent = ehMedico ? "CRM *" : "COREN *";
+  $("cadEqRegistro").placeholder = ehMedico ? "Ex: 12345-SC" : "Ex: COREN-202";
+  $("grupoCadEqEsp").classList.toggle("oculto", !ehMedico);
 }
 
 function renderizarAreaPaciente(pac) {
@@ -366,7 +379,28 @@ function entrarNoSistema(sessao, mensagem) {
 document.addEventListener("DOMContentLoaded", () => {
   atualizarCamposLogin();
   $("loginPerfil").addEventListener("change", atualizarCamposLogin);
+  $("cadEqPerfil").addEventListener("change", atualizarCamposCadastroEquipe);
+  $("btnAbrirCadastroEquipe").addEventListener("click", () => $("formPrimeiroAcessoEquipe").classList.toggle("oculto"));
   $("btnAbrirCheckin").addEventListener("click", () => $("formCheckinLogin").classList.toggle("oculto"));
+
+  $("formPrimeiroAcessoEquipe").addEventListener("submit", e => {
+    e.preventDefault();
+    try {
+      const cargo = $("cadEqPerfil").value;
+      const registro = $("cadEqRegistro").value;
+      const nome = $("cadEqNome").value;
+      const cpf = $("cadEqCpf").value;
+
+      const profissional = cargo === "MEDICO"
+        ? hospital.cadastrarMedico(registro, nome, $("cadEqEsp").value, cpf, "ENFERMEIRA")
+        : hospital.cadastrarEnfermeira(registro, nome, cpf);
+
+      e.target.reset();
+      e.target.classList.add("oculto");
+      atualizarCamposCadastroEquipe();
+      entrarNoSistema({ perfil: cargo, usuario: profissional }, `Primeiro acesso concluído! Bem-vindo(a), ${profissional.nome}.`);
+    } catch (err) { exibirMensagem("erroLogin", err.message, "erro"); }
+  });
 
   $("formLogin").addEventListener("submit", e => {
     e.preventDefault();
