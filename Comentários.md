@@ -1,142 +1,101 @@
-
-# Devolutiva formativa — Atividades 01 e 02 da SA
+# Devolutiva formativa — B4 da SA
 
 **Estudante:** Amanda  
 **Turma:** Rio Negrinho — Tarde  
-**UC:** Programação de Aplicativos  
+**Unidade Curricular:** Programação de Aplicativos  
 **Projeto:** Sistema de Gestão e Triagem Hospitalar  
-**Referência da avaliação:** 26/11/2026  
+**Atividade:** Banco de dados e operações CRUD  
+**Referência da revisão:** 02/12/2026  
+**Arquivos analisados:** `app.py`, `banco_de_dados/crud.sql` e `banco_de_dados/estrutura.sql`
 
----
+## O que você já conseguiu desenvolver
 
-## Atividade 01 — Desenvolvimento do código Python
+Amanda, na devolutiva anterior, foi identificado que o código Python e a interface funcionavam de maneira independente.
 
-### Pontos positivos
+Nesta etapa, o projeto apresenta Flask e SQLite integrados ao fluxo de cadastro e atendimento hospitalar.
 
-- Aplicação de programação orientada a objetos.
-- Utilização das classes `Paciente`, `Medico` e `Hospital`.
-- Organização do código em funções e métodos.
-- Cadastro de médicos e pacientes.
-- Implementação de fila de atendimento por prioridade.
-- Registro de atendimento e alta médica.
-- Validação de dados e tratamento de exceções.
-- Utilização de comentários e docstrings.
-- Implementação de cinco blocos de testes automatizados.
+O banco passou a representar não apenas os pacientes cadastrados, mas também a organização da fila e a disponibilidade dos profissionais.
 
-### Oportunidades de melhoria
+Pontos positivos identificados:
 
-1. Executar os testes automatizados e registrar os resultados.
-2. Demonstrar o funcionamento das principais regras de negócio.
-3. Compreender a relação entre as classes, seus atributos e métodos.
-4. Documentar as funcionalidades disponíveis no programa.
-5. Explicar como executar o código Python a partir de um ambiente limpo.
+- Criação de tabelas destinadas a pacientes e profissionais.
+- Organização dos comandos SQL em arquivos específicos.
+- Identificação das consultas por nomes, facilitando sua reutilização.
+- Seleção de pacientes de acordo com a prioridade.
+- Consulta de profissionais disponíveis.
+- Atualização da situação dos atendimentos.
+- Registro de alta médica.
+- Existência de funções destinadas à realização de testes.
 
----
+## Comparação com a devolutiva anterior
 
-## Atividade 02 — Interface do aplicativo
+### 1. Integração com o banco de dados — ATENDIDO
 
-### Pontos positivos
+O SQLite está incorporado ao código Python.
 
-- Criação de uma interface web organizada.
-- Separação dos arquivos HTML, CSS e JavaScript.
-- Implementação de formulários e telas de login.
-- Desenvolvimento de diferentes perfis de acesso.
-- Cadastro e visualização de pacientes.
-- Utilização de tabelas e elementos visuais.
-- Validação de informações.
-- Documentação dos principais blocos de código.
+### 2. Integração da lógica hospitalar — EVOLUÇÃO IDENTIFICADA
 
-### Correções e oportunidades de melhoria
+As operações SQL passaram a representar diferentes etapas do atendimento.
 
-#### 1. Integração entre a interface e o Python
+### 3. Implementação completa do CRUD — PARCIALMENTE ATENDIDO
 
-Atualmente, o código Python funciona pelo terminal, enquanto a interface utiliza regras de negócio implementadas em JavaScript.
+Existem operações de cadastro, consulta e atualização.
 
-As duas aplicações ainda funcionam de forma independente.
+Não foi identificada uma operação DELETE no arquivo CRUD analisado.
 
-**Sugestão de melhoria:**
+### 4. Testes automatizados — A DEMONSTRAR
 
-Utilizar Flask para conectar a interface HTML às funções e classes desenvolvidas em Python.
+O projeto possui funções de teste. É necessário executar essas funções e apresentar os resultados.
 
-O Python deverá processar as regras de negócio, enquanto o HTML deverá apresentar os resultados ao usuário.
+## O que precisa ser corrigido
 
-Evite manter duas implementações diferentes da mesma funcionalidade.
+### 5. Garantir a consistência das operações de atendimento
 
-#### 2. Segurança e autenticação
+Quando um paciente inicia um atendimento, duas informações precisam ser modificadas:
 
-A autenticação atual é simulada no navegador.
+- A situação do paciente.
+- A disponibilidade do profissional.
 
-Em uma aplicação real, as permissões precisam ser verificadas pelo servidor.
+Caso apenas uma dessas alterações seja realizada, o sistema poderá apresentar informações inconsistentes.
 
-Recomendações:
+**Como melhorar:** realizar as duas operações dentro da mesma transação.
 
-- Não utilizar CPF como senha.
-- Não armazenar senhas em texto simples.
-- Validar os dados recebidos pelo Python.
-- Utilizar exclusivamente informações fictícias nos testes.
-- Evitar inserir dados fornecidos pelo usuário diretamente em `innerHTML`.
+Se uma operação falhar, a outra deverá ser desfeita por meio de rollback.
 
-O sistema é uma simulação educacional e não deve ser utilizado para atendimento clínico real.
+### 6. Completar o CRUD sem comprometer o histórico
 
-#### 3. Integração com o banco de dados
+Em um sistema hospitalar, não é adequado excluir indiscriminadamente registros que possuem atendimentos associados.
 
-Utilizar SQLite para armazenar os registros do sistema.
+**Como melhorar:** implementar a exclusão de registros fictícios que ainda não possuem atendimento ou utilizar uma regra documentada de inativação.
 
-Implementar, em pelo menos uma entidade, as operações:
+### 7. Proteger as informações utilizadas nos testes
 
-- INSERT — Cadastro.
-- SELECT — Consulta.
-- UPDATE — Alteração.
-- DELETE — Exclusão.
+Utilize exclusivamente dados fictícios para demonstrar o funcionamento da aplicação.
 
-Os registros devem permanecer disponíveis após reiniciar o sistema.
-
-#### 4. Atualização da documentação
-
-O arquivo `README.md` deve apresentar:
-
-- Nome e objetivo do projeto.
-- Autor.
-- Tecnologias utilizadas.
-- Requisitos e dependências.
-- Instruções de instalação.
-- Instruções de execução.
-- Funcionalidades disponíveis.
-- Organização das pastas.
-- Limitações conhecidas.
-
-A documentação deve permitir que outro desenvolvedor execute o projeto sem depender de explicações verbais.
+O projeto possui finalidade educacional e não deve ser utilizado como ferramenta real de triagem clínica.
 
 ## Testes recomendados
 
 | Teste | Resultado esperado |
 |---|---|
-| Cadastrar médico com CRM duplicado | Impedir duplicidade |
-| Cadastrar paciente com idade negativa | Rejeitar entrada inválida |
-| Registrar pacientes com prioridades diferentes | Ordenar corretamente a fila |
-| Finalizar atendimento | Liberar o médico responsável |
-| Cadastrar dados pela interface após integração | Processar os dados pelo Python |
-| Reiniciar após integração com SQLite | Manter os registros cadastrados |
+| Cadastrar pacientes com prioridades diferentes | A fila respeita a ordem definida |
+| Iniciar um atendimento | O paciente muda de situação e o profissional fica indisponível |
+| Finalizar um atendimento | A alta é registrada e o profissional fica disponível |
+| Simular falha durante uma atualização | O banco não fica parcialmente atualizado |
+| Reiniciar a aplicação | A fila e os registros permanecem disponíveis |
 
-## Checklist para a entrega final
+## Prioridades para a próxima versão
 
-- [ ] Integrar a interface ao Python.
-- [ ] Implementar a persistência no banco de dados.
-- [ ] Validar as informações recebidas.
-- [ ] Organizar e documentar o código.
-- [ ] Atualizar o README.
-- [ ] Executar os testes.
-- [ ] Corrigir os problemas identificados.
-- [ ] Publicar as alterações no GitHub.
+- [ ] Demonstrar a transação de atendimento.
+- [ ] Completar uma operação segura de exclusão.
+- [ ] Executar os testes existentes.
+- [ ] Documentar as regras de prioridade.
+- [ ] Atualizar as instruções de instalação.
 
 ## Mensagem final
 
-Amanda, seu projeto apresenta uma estrutura organizada, com aplicação de programação orientada a objetos, validações e testes automatizados.
+Amanda, o avanço mais importante desta entrega foi conectar o armazenamento ao próprio processo de atendimento hospitalar.
 
-A interface demonstra uma evolução importante na construção do sistema.
+Na apresentação final, procure explicar por que a disponibilidade de um profissional e a situação de um paciente não devem ser atualizadas independentemente.
 
-O principal objetivo agora é integrar essas funcionalidades em uma única aplicação, garantindo a comunicação entre Python, HTML, CSS e banco de dados.
-
-É fundamental compreender e conseguir explicar as funcionalidades implementadas, além de demonstrar seu funcionamento.
-
----
+Essa compreensão demonstra que você está utilizando o banco de dados para representar regras de negócio, e não apenas para armazenar informações.
