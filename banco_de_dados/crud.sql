@@ -1,65 +1,330 @@
--- Consultas e comandos utilizados pelo Flask.
--- Cada bloco começa com -- name: identificador
+<DOCTYPE html> html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewp<ort" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Hospitalar - Flask</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --dark: #334155;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
 
--- name: listar_profissionais
-SELECT * FROM profissionais ORDER BY nome;
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
 
--- name: buscar_profissional_registro_ou_nome
-SELECT * FROM profissionais
-WHERE upper(registro) = upper(?) OR lower(nome) = lower(?)
-LIMIT 1;
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+    }
 
--- name: inserir_profissional
-INSERT INTO profissionais (registro, nome, cpf, especialidade, perfil)
-VALUES (?, ?, ?, ?, ?);
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    }
 
--- name: listar_pacientes
-SELECT p.*, pr.registro AS profissional_registro,
-       pr.nome AS profissional_nome,
-       pr.especialidade AS profissional_especialidade
-FROM pacientes p
-LEFT JOIN profissionais pr ON pr.id = p.profissional_id
-ORDER BY p.id;
+    .login-card {
+      background-color: var(--card);
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
 
--- name: buscar_paciente_login
-SELECT * FROM pacientes
-WHERE lower(codigo) = lower(?) OR CAST(id AS TEXT) = ? OR lower(nome) = lower(?)
-LIMIT 1;
+    .login-card h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      color: var(--primary);
+      text-align: center;
+    }
 
--- name: inserir_paciente
-INSERT INTO pacientes (nome, idade, sintomas, prioridade, hora_entrada)
-VALUES (?, ?, ?, ?, ?);
+    .login-sub {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+    }
 
--- name: atualizar_codigo_paciente
-UPDATE pacientes SET codigo = ? WHERE id = ?;
+    .divisor {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
 
--- name: proximo_paciente
-SELECT * FROM pacientes
-WHERE status = 'Aguardando'
-ORDER BY prioridade ASC, id ASC
-LIMIT 1;
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      background-color: var(--dark);
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 6px;
+      text-align: center;
+      list-style: none;
+    }
 
--- name: profissional_disponivel
-SELECT * FROM profissionais
-WHERE perfil = 'MEDICO' AND disponivel = 1
-ORDER BY id
-LIMIT 1;
+    details[open] summary {
+      margin-bottom: 12px;
+    }
 
--- name: iniciar_atendimento
-UPDATE pacientes
-SET status = 'Em Atendimento', profissional_id = ?
-WHERE id = ? AND status = 'Aguardando';
+    header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
 
--- name: ocupar_profissional
-UPDATE profissionais SET disponivel = 0 WHERE id = ?;
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
 
--- name: finalizar_paciente
-UPDATE pacientes
-SET status = 'Alta Médica', diagnostico = ?
-WHERE id = ? AND status = 'Em Atendimento';
+    header small {
+      color: #cbd5e1;
+      font-size: 0.84rem;
+    }
 
--- name: liberar_profissional
-UPDATE profissionais SET disponivel = 1 WHERE id = ?;
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
 
--- name: contar_altas
-SELECT COUNT(*) AS total FROM pacientes WHERE status = 'Alta Médica';
+    button, .btn-link {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary { background-color: var(--accent); width: 100%; }
+    .btn-danger { background-color: var(--danger); }
+    .btn-success { background-color: var(--success); }
+    .btn-dark { background-color: var(--dark); }
+    .full { width: 100%; }
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid #ffffff;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 20px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+
+    .container.modo-paciente {
+      grid-template-columns: 1fr;
+      max-width: 680px;
+    }
+
+    @media (max-width: 860px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--card);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.9rem;
+    }
+
+    .ficha-individual {
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 16px;
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    .codigo-destaque {
+      background-color: #e0e7ff;
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .stats {
+      background-color: #e0e7ff;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: inline-block;
+    }
+
+    .p-1 { background-color: #dc2626; }
+    .p-2 { background-color: #d97706; }
+    .p-3 { background-color: #16a34a; }
+
+    .sigilo {
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.83rem;
+    }
+
+    .sintoma-medico {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .alerta {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .alerta.erro {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .alerta.ok {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .alta-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .alta-form input {
+      margin-bottom: 0;
+      padding: 6px 8px;
+      min-width: 140px;
+    }
+  </style>
+</head>
+<body>
+
+{% if not sessao %}
+  <!-- TELA DE LOGIN -->
+  <section class="login-wrapper">
+    <div class="login-card">
+      <h1>Hospital Regional</h1>
+      <p class="login-sub">Identificação individual por perfil (Flask)</p>
+
+      {% if erro %}
+        <div class="alerta erro">{{ erro }}</div>
+      {% endif %}
+      {% if mensagem %}
+        <div class="alerta ok">{{ mensagem }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('login') }}">
+        <label for="loginPerfil">Perfil de Acesso *</label>
+        <select id="loginPerfil" name="perfil" required>
+          <option value="MEDICO" {% if perfil_selecionado == 'MEDICO' %}selected{% endif %}>Médico</option>
+          <option value="ENFERMEIRA" {% if perfil_selecionado == 'ENFERMEIRA' %}selected{% endif %}>Enfermeira</option>
+          <option value="PACIENTE" {% if perfil_selecionado == 'PACIENTE' %}selected{% endif %}>Paciente</option>
+        </select>
+
+        <label for="loginUsuario">Nome, CRM ou Código (se Paciente) *</label>
+        <input type="text" id="loginUsuario" name="usuario" placeholder="Ex: 9876-SC, Roberto Mendes ou PAC-0001" required />
+
+        <label for="loginSenha">Senha (CPF - opcional para Paciente)</label>
+        <input type="password" id="loginSenha" name="senha" placeholder="Digite seu CPF" />
+
+        <button type="submit" class="btn-primary">Entrar no Sistema</button>
+      </form>
+
+      <hr class="divisor" />
+
+      <!-- PRIMEIRO
