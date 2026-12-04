@@ -57,7 +57,7 @@
     .login-sub {
       margin: 0 0 18px;
       font-size: 0.88rem;
-      color: var(--muted);
+      color: vaar(--muted);
       text-align: center;
     }
 

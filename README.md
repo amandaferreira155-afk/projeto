@@ -1,119 +1,207 @@
-# Da Ideia ao Código: Construção de Aplicações Funcionais
+# Sistema de Gestão Hospitalar
 
-**Curso:** Técnico em Desenvolvimento de Sistemas  
-**Unidade curricular:** Programação de Aplicativos  
-**Situação de Aprendizagem (SA) nº 1**  
-**Material comum às turmas da manhã e da tarde**
+**Hospital Regional Santa Catarina**
 
-## Seu primeiro desafio como desenvolvedor
+Aplicação web para gerenciamento do fluxo de atendimento hospitalar, com triagem por classificação de risco, controle de fila de espera, disponibilidade médica e acompanhamento do atendimento pelo paciente.
 
-> Imagine que você acabou de entrar para a equipe de uma empresa de tecnologia.
-> A empresa atende clientes de diferentes setores, e cada cliente deseja
-> automatizar um processo ou resolver um problema.
->
-> Seu papel é **escolher um desses clientes, entender sua necessidade e construir,
-> etapa por etapa, um aplicativo funcional**.
-> Você não precisa ter um projeto pronto: vamos começar pelo código, aprender a
-> criar a interface e depois integrar um banco de dados.
+![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-Framework-000000?logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
 
-**Escolha somente um projeto entre as dez opções previstas na SA:**
+---
 
-1. Delivery de comida
-2. Aplicativo de transporte
-3. Loja de departamentos
-4. Streaming de vídeo
-5. Gerenciamento de estoque
-6. Hospital
-7. Escola
-8. Empresa de Recursos Humanos (RH)
-9. Oficina mecânica
-10. Fábrica de chocolate
+## Sumário
 
-Cada projeto tem particularidades. Pense no que o usuário desse sistema precisa
-fazer, qual informação será recebida e qual resultado o aplicativo deve produzir.
+1. [Visão Geral](#1-visão-geral)
+2. [Funcionalidades](#2-funcionalidades)
+3. [Regras de Negócio](#3-regras-de-negócio)
+4. [Tecnologias](#4-tecnologias)
+5. [Estrutura do Projeto](#5-estrutura-do-projeto)
+6. [Instalação e Execução](#6-instalação-e-execução)
+7. [Modelo de Dados](#7-modelo-de-dados)
+8. [Testes](#8-testes)
+9. [Segurança e Implantação](#9-segurança-e-implantação)
+10. [Melhorias Futuras](#10-melhorias-futuras)
 
-Leia a **[Situação de Aprendizagem integral](documentos/SA_INTEGRAL.md)**.
-O texto institucional está reproduzido nessa página, separado das orientações do professor.
+---
 
-## Como o projeto será desenvolvido?
+## 1. Visão Geral
 
-| Etapa | Foco | Resultado a demonstrar |
-| --- | --- | --- |
-| **Bloco 2 — Entrega 1** | Código Python | Uma funcionalidade inicial executável; código-fonte organizado e comentado; testes e explicação da solução. |
-| **Etapa de interface** | HTML, CSS e interação | Interface funcional relacionada ao projeto escolhido. |
-| **Etapa de banco de dados** | Modelo relacional e SQL | Estrutura do banco e operações de cadastro, consulta, atualização e exclusão, conforme os requisitos. |
-| **Etapa integradora** | Aplicação completa | Código, interface e banco integrados; documentação técnica e apresentação. |
+O sistema organiza o atendimento em três etapas: **entrada e triagem**, **fila priorizada** e **atendimento com alta médica**. A prioridade segue o Protocolo de Manchester, e a chamada de pacientes é feita automaticamente conforme a gravidade e o tempo de espera, direcionando cada paciente a um médico disponível.
 
-**Na avaliação prática B2 será cobrado o código Python, não o HTML/CSS nem o banco de dados.**
-As etapas seguintes serão orientadas ao longo das aulas. As datas, critérios
-específicos e instrumentos de avaliação serão comunicados pelo professor.
+O sistema possui dois ambientes de acesso:
 
-### O que observar na Entrega 1 (B2)?
+| Ambiente | Público | Finalidade |
+|---|---|---|
+| **Área da Equipe** | Médicos e enfermeiros | Triagem, chamada de pacientes, atendimento e alta |
+| **Área do Paciente** | Pacientes | Check-in e acompanhamento do próprio status |
 
-- Uma funcionalidade inicial adequada ao problema escolhido.
-- Organização do código, nomes claros e comentários úteis.
-- Aplicação de funções, classes ou módulos, quando apropriado ao problema.
-- Execução e capacidade de explicar o que o programa faz.
-- Testes e verificação de entradas inválidas, quando aplicável.
+---
 
-Esses itens sintetizam as capacidades do bloco; **não substituem o enunciado
-nem os critérios de avaliação comunicados em aula**.
+## 2. Funcionalidades
 
-## Estrutura do repositório
+### 2.1 Área da Equipe
+
+- **Autenticação por perfil:** login diferenciado para médicos e enfermeiros, utilizando CRM/registro ou nome e CPF.
+- **Primeiro acesso:** cadastro de novos profissionais diretamente pela interface.
+- **Triagem e registro de pacientes:** cadastro com classificação de risco (ver [Classificação de Risco](#31-classificação-de-risco)).
+- **Chamada inteligente:** encaminha o próximo paciente prioritário a um médico disponível.
+- **Finalização e alta médica:** registro de diagnóstico, histórico de altas e liberação automática do médico.
+- **Suíte de testes integrada:** rota `/testes` para validar as regras de priorização e disponibilidade.
+
+### 2.2 Área do Paciente
+
+- **Auto check-in:** o paciente realiza sua própria entrada, recebendo classificação inicial **Verde** e um código único (ex.: `PAC-0001`).
+- **Acompanhamento de status:** consulta por código de atendimento, ID ou nome, exibindo a situação atual e o diagnóstico, quando houver.
+
+---
+
+## 3. Regras de Negócio
+
+### 3.1 Classificação de Risco
+
+| Nível | Cor | Classificação | Prioridade |
+|:---:|---|---|:---:|
+| 1 | Vermelho | Emergência | Mais alta |
+| 2 | Amarelo | Urgente | Intermediária |
+| 3 | Verde | Pouco urgente | Mais baixa |
+
+### 3.2 Critério de Chamada
+
+1. Pacientes de **maior gravidade** são chamados primeiro.
+2. Em caso de **empate** na prioridade, é chamado o paciente com **maior tempo de espera**.
+3. O paciente é encaminhado somente a um médico com status **disponível**.
+4. Ao registrar a alta, o médico é **liberado automaticamente** para um novo atendimento.
+
+### 3.3 Status do Atendimento
+
+| Status | Descrição |
+|---|---|
+| `Aguardando` | Paciente na fila de espera |
+| `Em Atendimento` | Paciente sob atendimento médico |
+| `Alta Médica` | Atendimento concluído, com diagnóstico registrado |
+
+---
+
+## 4. Tecnologias
+
+| Camada | Tecnologia |
+|---|---|
+| Backend | Python 3, Flask |
+| Banco de dados | SQLite 3 (criação automática de tabelas e suporte a chaves estrangeiras) |
+| Frontend | HTML5 e templates Jinja2 (`templates/index.html`) |
+
+---
+
+## 5. Estrutura do Projeto
 
 ```text
-.
-├── README.md
-├── documentos/
-│   └── SA_INTEGRAL.md
-├── codigo/
-│   └── app.py
-├── interface/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-├── banco_de_dados/
-│   ├── estrutura.sql
-│   └── crud.sql
-└── .gitignore
+projeto_hospital/
+├── app.py              # Aplicação Flask e regras de negócio
+├── hospital.db         # Banco SQLite (gerado na primeira execução)
+├── README.md           # Documentação
+└── templates/
+    └── index.html      # Interface web
 ```
 
-**Todos os arquivos de código, interface e banco estão vazios propositalmente.**
-Você desenvolverá seu próprio projeto. Não existe solução pronta nesse repositório.
+> **Nota:** se o `app.py` estiver em uma subpasta chamada `codigo/`, o banco de dados será localizado ou criado automaticamente em `../banco_de_dados/hospital.db`.
 
-- **`codigo/app.py`**: seu código Python.
-- **`interface/`**: estrutura, estilo e comportamentos da interface.
-- **`banco_de_dados/`**: definição das tabelas e comandos SQL do seu sistema.
-- **`documentos/SA_INTEGRAL.md`**: enunciado e capacidades institucionais da SA.
+---
 
-A estrutura é um ponto de partida; o professor orientará possíveis ajustes.
+## 6. Instalação e Execução
 
-## Como registrar e entregar seu trabalho
+### Pré-requisitos
 
-1. Leia a SA e selecione seu projeto.
-2. No repositório-base, clique em **Use this template → Create a new repository**.
-3. Crie **um repositório privado na sua própria conta**, com nome identificável para a disciplina.
-4. Clone seu repositório individual no computador e trabalhe nos arquivos da etapa atual.
-5. Faça `commit` e `push` no **seu próprio repositório**, registrando sua evolução.
-6. Compartilhe o link com o professor e, se solicitado, convide-o como colaborador para acesso ao repositório privado.
-7. Apresente a funcionalidade em execução e explique suas decisões técnicas.
+- Python 3.8 ou superior
+- `pip`
 
-> **Atenção:** não envie suas entregas à `main` do repositório-base do professor.
-> Cada aluno terá histórico próprio, e os trabalhos não serão misturados.
-> Em repositórios privados de contas pessoais, convidar alguém como colaborador
-> também lhe concede permissão de escrita nesse repositório individual.
+### Passo a passo
 
-### Exemplos de mensagens de commit
+```bash
+# 1. (Recomendado) Criar e ativar um ambiente virtual
+python -m venv venv
+source venv/bin/activate        # Linux/macOS
+venv\Scripts\activate           # Windows
 
-- `docs: registra escolha do contexto`
-- `feat: inicia primeira funcionalidade`
-- `refactor: organiza funções e comentários`
-- `test: verifica comportamento com entrada inválida`
+# 2. Instalar as dependências
+pip install flask
 
-## Conduta e cuidados
+# 3. Iniciar a aplicação
+python app.py
+```
 
-Desenvolva suas próprias soluções, teste o que escrever e esteja preparado para
-explicar o código. Use dados fictícios e **não publique senhas, credenciais,
-chaves de API nem dados pessoais reais**.
+Após a inicialização, acesse: **http://127.0.0.1:5000**
 
-**Documento de referência:** [Situação de Aprendizagem nº 1 — Da Ideia ao Código](documentos/SA_INTEGRAL.md).
+---
+
+## 7. Modelo de Dados
+
+As tabelas são criadas automaticamente na primeira execução.
+
+### `profissionais`
+
+| Campo | Descrição |
+|---|---|
+| `crm` | Chave primária (CRM/registro) |
+| `nome` | Nome do profissional |
+| `especialidade` | Especialidade |
+| `cpf` | CPF do profissional |
+| `perfil` | `MEDICO` ou `ENFERMEIRA` |
+| `disponivel` | `1` (disponível) ou `0` (ocupado) |
+
+### `pacientes`
+
+| Campo | Descrição |
+|---|---|
+| `id` | Chave primária |
+| `codigo` | Código de atendimento (ex.: `PAC-0001`) |
+| `nome` | Nome do paciente |
+| `idade` | Idade |
+| `sintomas` | Sintomas relatados |
+| `prioridade` | Classificação de risco (1, 2 ou 3) |
+| `status` | `Aguardando`, `Em Atendimento` ou `Alta Médica` |
+| `hora_entrada` | Data e hora de entrada |
+| `medico_crm` | CRM do médico responsável (chave estrangeira) |
+| `diagnostico` | Diagnóstico registrado na alta |
+
+---
+
+## 8. Testes
+
+A rota `/testes` executa a validação das principais regras de negócio:
+
+- ordem de priorização por gravidade e tempo de espera;
+- controle de disponibilidade dos médicos.
+
+---
+
+## 9. Segurança e Implantação
+
+**Chave secreta.** Em desenvolvimento, é utilizada uma `SECRET_KEY` padrão. Em produção, defina uma chave própria antes de iniciar o servidor:
+
+```bash
+export SECRET_KEY="sua-chave-secreta-segura"
+```
+
+**Recomendações para produção:**
+
+- desativar o modo `debug=True`;
+- utilizar um servidor WSGI, como Gunicorn ou Waitress;
+- servir a aplicação por HTTPS;
+- por tratar dados de saúde e CPF, adequar o tratamento de dados à **LGPD** (Lei nº 13.709/2018).
+
+---
+
+## 10. Melhorias Futuras
+
+Sugestões de evolução do projeto:
+
+- armazenamento de senhas com hash em vez de autenticação apenas por CPF;
+- painel de chamada em tempo real para a sala de espera;
+- relatórios de tempo médio de espera e volume de atendimentos;
+- inclusão da classificação Laranja (Muito Urgente) e Azul (Não Urgente) do Protocolo de Manchester;
+- contêinerização com Docker.
+
+---
+
+**Hospital Regional Santa Catarina** — Sistema de Gestão Hospitalar'
